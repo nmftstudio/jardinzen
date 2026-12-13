@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El Jardín del Dharma</title>
+<meta name="claude:search" content="Juego de exploración contemplativa en un jardín zen con estanque, arena rastrillada, bosque de bambú y colina. Se camina con teclado o tocando la pantalla para descubrir enseñanzas budistas, responder reflexiones, practicar respiración y hacer florecer un jardín propio. Parecido a un walking simulator o juego de meditación.">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05060a;--pn:#0a0c14;--bd:#ff2bd6;--tx:#e8f6ff;--mu:#7fa6b8;--ac:#00f0ff;--gd:#ffb300;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:'VT323',monospace;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;display:block}
+#hud{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;gap:8px;justify-content:space-between;padding:0 12px;pointer-events:none;flex-wrap:wrap}
+.pill{background:rgba(20,28,18,.82);border:1px solid var(--bd);border-radius:20px;padding:6px 14px;font-size:17px;color:var(--tx);pointer-events:auto;display:flex;align-items:center;gap:8px;font-family:inherit}
+button.pill{cursor:pointer}
+.bar{display:inline-block;width:90px;height:8px;background:#0e150c;border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;width:60%;background:linear-gradient(90deg,#6f9a5c,var(--gd));transition:width .4s}
+#mo{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,12,7,.82);padding:16px;z-index:5}
+.card{background:var(--pn);border:1px solid var(--bd);border-radius:10px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:24px 26px;animation:in .3s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tag{display:inline-block;color:var(--gd);font-style:italic;font-size:17px;margin-bottom:4px}
+.card h2{font-size:28px;line-height:1.15;margin-bottom:12px;font-weight:700}
+.tx{font-size:20px;line-height:1.5;margin-bottom:12px}
+.src{font-size:16px;color:var(--mu);text-align:right;margin-bottom:12px;font-style:italic}
+.rf{background:#171f15;border-left:3px solid var(--ac);padding:10px 14px;font-size:18px;line-height:1.4;margin-bottom:16px;border-radius:0 6px 6px 0}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.card button{font:inherit;font-size:19px;padding:9px 16px;border-radius:7px;border:1px solid var(--ac);background:var(--ac);color:#0f160d;cursor:pointer;font-weight:700}
+.card button.sec{background:transparent;color:var(--tx);border-color:var(--bd)}
+.card button:focus-visible,.pill:focus-visible{outline:2px solid var(--gd);outline-offset:2px}
+.op{display:block;width:100%;text-align:left;margin-bottom:8px;background:transparent!important;color:var(--tx)!important;border-color:var(--bd)!important;font-weight:500!important}
+.op.ok{border-color:var(--gd)!important;background:rgba(230,200,117,.15)!important}
+.op.no{opacity:.45}
+#bw{height:180px;display:flex;align-items:center;justify-content:center}
+#bc{width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,#c6e3d8,#3f7a78);box-shadow:0 0 30px #5fa8a0;transform:scale(1)}
+#ts{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%);background:rgba(20,28,18,.92);border:1px solid var(--bd);border-radius:20px;padding:8px 18px;font-size:18px;opacity:0;transition:opacity .4s;pointer-events:none;max-width:90vw;text-align:center;z-index:6}
+@media (prefers-reduced-motion:reduce){.card{animation:none}.bar i{transition:none}}
+canvas{filter:saturate(1.6) contrast(1.2) brightness(.82) hue-rotate(-14deg)}body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 1px,transparent 1px 3px)}.card{border:2px solid var(--bd);border-radius:2px;box-shadow:0 0 30px rgba(255,43,214,.4)}.card h2{font-size:30px;text-transform:uppercase;letter-spacing:1px;color:var(--ac);text-shadow:0 0 8px var(--ac)}.tx{font-size:24px}.rf{font-size:22px;border-left-color:var(--bd)}.src,.tag{font-size:20px}.pill{font-size:21px;border-radius:2px;box-shadow:0 0 10px rgba(0,240,255,.3)}.op,.card button{font-size:23px!important;border-radius:2px!important}#aw{border-color:var(--gd);color:var(--gd)}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div class="pill">🌱 <b id="sc">0/11</b> <span id="rk">Caminante</span></div>
+  <div class="pill">🕊️ Calma <span class="bar"><i id="cb"></i></span></div>
+  <button class="pill" id="aw">⚡ ATENCIÓN <b id="kl">0</b></button><button class="pill" id="hp" aria-label="Ayuda">?</button>
+</div>
+<div id="mo"><div class="card" id="m"></div></div>
+<div id="ts"></div>
+<script>
+const $=s=>document.querySelector(s),W=3500,H=1300,cv=$('#c'),ctx=cv.getContext('2d'),M=$('#m');
+let vw,vh;const rs=()=>{vw=cv.width=innerWidth;vh=cv.height=innerHeight};addEventListener('resize',rs);rs();
+
+/* ===== CONTENIDO: reemplazá estos textos por los de tu bibliografía ===== */
+const T=[
+{id:'loto',x:400,y:510,i:'🪷',t:'El loto y el lodo',tag:'Estanque · Dhammapada',tx:'El loto crece en aguas turbias y aun así se abre limpio. Del mismo modo, una mente entrenada puede vivir entre el ruido del mundo sin quedar manchada por él.',src:'Dhammapada (tradición Theravada)',rf:'¿Qué «lodo» de tu día podría ser el suelo desde el que florecer?',q:'¿Qué simboliza el loto que se abre sobre el agua turbia?',o:['Huir de las dificultades','Una mente clara en medio del ruido','La riqueza material'],a:1},
+{id:'aliento',x:640,y:500,i:'🌬️',t:'Acompañar la respiración',tag:'Estanque · Anapanasati',tx:'El Buda enseñó a notar si la respiración es larga o corta y a sentir el cuerpo entero al respirar. No se trata de controlarla, sino de acompañarla con atención amable.',src:'Ānāpānasati Sutta (Majjhima Nikāya 118)',rf:'Ahora mismo: ¿tu exhalación es larga o corta?',q:'¿Qué se propone al observar la respiración?',o:['Controlarla con esfuerzo','Acompañarla con atención amable','Contenerla lo más posible'],a:1,k:'breath'},
+{id:'diamante',x:1380,y:340,i:'💎',t:'Como un sueño, como rocío',tag:'Arena · Sutra del Diamante',tx:'Todo lo que se forma y se condiciona es como un sueño, un destello, una burbuja o el rocío de la mañana: aparece, brilla y se va. Mirarlo así afloja el apego.',src:'Vajracchedikā Prajñāpāramitā Sūtra',rf:'¿A qué te estás aferrando como si fuera permanente?',q:'Según el sutra, los fenómenos condicionados son como…',o:['Una roca eterna','Un sueño o una burbuja','Un contrato firmado'],a:1},
+{id:'corazon',x:1700,y:340,i:'❤️',t:'Forma y vacío',tag:'Arena · Sutra del Corazón',tx:'La forma no es distinta del vacío, ni el vacío de la forma. «Vacío» no quiere decir nada: quiere decir que las cosas no existen por sí solas, sino en dependencia de todo lo demás.',src:'Prajñāpāramitā Hṛdaya Sūtra',rf:'Pensá en una taza de té: ¿cuántas causas hicieron falta para que exista?',q:'En el Sutra del Corazón, «vacío» quiere decir…',o:['Que nada existe','Que las cosas existen en dependencia de otras','Que hay que vaciar la casa'],a:1},
+{id:'rastrillo',x:1550,y:430,i:'🧹',t:'El surco que se borra',tag:'Arena · Impermanencia',tx:'Cada surco que trazaste se borrará con el viento o la lluvia. Quienes rastrillan un jardín zen lo saben, y lo hacen igual con todo cuidado: la atención está en el gesto, no en que dure.',src:'Tradición del jardín seco japonés (karesansui)',rf:'¿Qué harías con más cuidado si supieras que no dura?',q:'¿Por qué rastrillar con cuidado algo que se va a borrar?',o:['Porque la atención está en el acto','Para ganar un premio','Por pura obligación'],a:0,k:'rake'},
+{id:'lojong',x:330,y:850,i:'🎋',t:'Los tropiezos como camino',tag:'Bambú · Lojong',tx:'El adiestramiento mental en siete puntos propone usar las dificultades como combustible: ver en cada obstáculo a un maestro, agradecer incluso lo que molesta y volverlo práctica.',src:'Lojong, Adiestramiento Mental en Siete Puntos',rf:'Pensá en un desafío reciente: ¿qué cualidad te está pidiendo desarrollar?',q:'¿Qué propone el Lojong ante las adversidades?',o:['Evitarlas siempre','Usarlas como camino','Ignorarlas'],a:1},
+{id:'taza',x:480,y:990,i:'🍵',t:'La taza llena',tag:'Bambú · Cuento zen',tx:'Un visitante fue a ver a un maestro y empezó a hablar de todo lo que ya sabía. El maestro le sirvió té y siguió vertiendo aunque la taza desbordaba. «Tu mente es esa taza», le dijo: para aprender hay que vaciarla un poco.',src:'Cuento zen tradicional «Una taza de té»',rf:'¿Qué opinión tuya podrías dejar en pausa hoy?',q:'¿Qué enseña la taza que rebalsa?',o:['Que el té estaba caliente','Que aprender requiere una mente abierta','Que hay que beber más rápido'],a:1},
+{id:'kalama',x:240,y:1010,i:'🔍',t:'Comprobalo vos',tag:'Bambú · Kalama Sutta',tx:'A los habitantes de Kesaputta el Buda les aconsejó no creer algo solo por tradición, por rumor o porque lo dice un maestro, sino comprobar por sí mismos si conduce al bienestar propio y ajeno.',src:'Kālāma Sutta (Aṅguttara Nikāya 3.65)',rf:'¿Qué creencia tuya merece ser puesta a prueba con tu propia experiencia?',q:'¿Qué recomendó el Buda a los Kalama?',o:['Creer al maestro','Comprobarlo por experiencia propia','No pensar'],a:1},
+{id:'ganso',x:1550,y:930,i:'🪿',t:'El ganso dorado',tag:'Colina · Jataka',tx:'Un ganso dorado, guía de su bandada, cae en la red de un cazador. Mientras los otros huyen, él se mantiene sereno y habla con tanta bondad que el propio cazador, conmovido, lo suelta.',src:'Jātaka (cuento del Ganso Dorado)',rf:'¿Cómo responderías hoy a alguien que te trata mal, sin perder tu calma?',q:'¿Qué conmueve al cazador?',o:['La fuerza del ganso','La serenidad y compasión del ganso','El tamaño de la bandada'],a:1},
+{id:'metta',x:1400,y:1030,i:'🕊️',t:'Bondad sin fronteras',tag:'Colina · Mettā',tx:'El Karaṇīya Mettā Sutta describe una bondad sin límites: desear felicidad a todos los seres, pequeños o grandes, cercanos o lejanos, como una madre cuida a su único hijo.',src:'Karaṇīya Mettā Sutta (Sutta Nipāta 1.8)',rf:'Nombrá en silencio a tres personas, una de ellas difícil, y deseales bienestar.',q:'La mettā es…',o:['Bondad amorosa hacia todos los seres','Un tipo de templo','Disciplina militar'],a:0},
+{id:'verdades',x:1700,y:1030,i:'☸️',t:'Cuatro verdades, un sendero',tag:'Colina · Primer sermón',tx:'Hay sufrimiento (dukkha), tiene una causa (el aferramiento), puede cesar y existe un camino para lograrlo: el Óctuple Sendero, que une sabiduría, conducta ética y entrenamiento mental.',src:'Dhammacakkappavattana Sutta',rf:'¿Cuál de las cuatro verdades te resulta hoy más cercana?',q:'¿Cuántas son las Nobles Verdades?',o:['Tres','Cuatro','Ocho'],a:1},
+{id:'mostaza',x:2060,y:640,i:'🌱',t:'La semilla de mostaza',tag:'Parábolas · Kisa Gotami',tx:'Una madre llevó a su hijo fallecido ante el Buda y le pidió una medicina. Él le pidió una semilla de mostaza de una casa donde nadie hubiera perdido a un ser querido. Ella golpeó puerta tras puerta y en todas halló duelo. Así comprendió que no era la única, y su dolor se volvió comprensión.',src:'Relato tradicional de Kisā Gotamī (comentario al Dhammapada)',rf:'¿Qué cambia cuando sabés que tu dolor es compartido por otros?',q:'¿Qué descubre Kisa Gotami al buscar la semilla?',o:['Que la pérdida es parte de toda vida','Que la medicina no existe','Que el Buda se equivocó'],a:0},
+{id:'elefante',x:2200,y:540,i:'🐘',t:'Los ciegos y el elefante',tag:'Parábolas · Visión parcial',tx:'Unos ciegos tocaron un elefante: uno la pata, otro la cola, otro el colmillo. Cada uno juró que el elefante era una columna, una cuerda o una lanza, y terminaron discutiendo. Todos tenían una parte de la verdad y ninguno el cuadro entero.',src:'Parábola tradicional (Udāna 6.4)',rf:'¿En qué discusión reciente tenías solo una parte del elefante?',q:'¿Qué ilustra la parábola del elefante?',o:['Que las visiones parciales pueden pasar por verdad completa','Que los elefantes son peligrosos','Que tocar es mejor que ver'],a:0},
+{id:'flecha2',x:2370,y:550,i:'🏹',t:'La segunda flecha',tag:'Parábolas · Sallatha Sutta',tx:'Cuando nos golpea un dolor es como recibir una flecha. Pero solemos clavarnos una segunda: el miedo, el reproche, el «por qué a mí». La primera flecha no siempre se evita; la segunda se puede aprender a soltar.',src:'Sallatha Sutta (Saṃyutta Nikāya 36.6)',rf:'¿Qué segunda flecha te sumás cuando algo sale mal?',q:'¿Qué es la «segunda flecha»?',o:['El dolor físico inicial','El sufrimiento que sumamos con nuestra reacción','Un arma del cazador'],a:1},
+{id:'angulimala',x:2510,y:650,i:'🗡️',t:'El bandido que se detuvo',tag:'Parábolas · Aṅgulimāla',tx:'Aṅgulimāla era un bandido temido en todo el reino. Cuando el Buda caminó hacia él sin miedo, esa serenidad lo desarmó. Dejó las armas, se hizo monje y mostró que nadie está perdido para siempre.',src:'Aṅgulimāla Sutta (Majjhima Nikāya 86)',rf:'¿A quién diste por perdido y quizá merece otra mirada?',q:'¿Qué desarma al bandido?',o:['Un ejército','La serenidad sin miedo del Buda','Una recompensa'],a:1},
+{id:'balsa',x:2530,y:820,i:'🛶',t:'La balsa',tag:'Parábolas · Alagaddūpama',tx:'El Buda comparó sus enseñanzas con una balsa: sirve para cruzar el río, pero quien llega a la otra orilla no la carga sobre la espalda. Las enseñanzas son medios para liberarse, no objetos a los que aferrarse.',src:'Alagaddūpama Sutta (Majjhima Nikāya 22)',rf:'¿Qué idea útil te conviene soltar al llegar a la otra orilla?',q:'¿Para qué sirve la balsa?',o:['Para cruzar y luego soltarla','Para adorarla','Para venderla'],a:0},
+{id:'venenosa',x:2430,y:960,i:'☠️',t:'La flecha envenenada',tag:'Parábolas · Cūḷamāluṅkya',tx:'Un hombre herido por una flecha envenenada se niega a ser curado hasta saber quién la disparó y de qué madera es el arco. Moriría antes de tener las respuestas. El Buda dijo que su enseñanza es sacar la flecha: atender lo urgente, el sufrimiento.',src:'Cūḷamāluṅkya Sutta (Majjhima Nikāya 63)',rf:'¿Qué pregunta interminable te distrae de lo que sí podés hacer hoy?',q:'¿Qué es lo urgente para el herido?',o:['Averiguar quién disparó','Sacar la flecha y curar','Discutir sobre el arco'],a:1},
+{id:'laud',x:2270,y:1000,i:'🎻',t:'La cuerda del laúd',tag:'Parábolas · Camino medio',tx:'Soṇa, un monje que practicaba con exceso de esfuerzo, fue interrogado por el Buda sobre su antiguo oficio de músico: ¿suena bien el laúd con las cuerdas muy tensas o muy flojas? Solo suena con tensión justa. La práctica también pide un esfuerzo equilibrado.',src:'Soṇa Sutta (Aṅguttara Nikāya 6.55)',rf:'¿Dónde estás tensando de más o aflojando de más tu propia cuerda?',q:'¿Cuándo suena bien el laúd?',o:['Con la cuerda muy tensa','Con tensión equilibrada','Con la cuerda floja'],a:1},
+{id:'rio',x:2110,y:910,i:'🌊',t:'La mujer en el río',tag:'Parábolas · Cuento zen',tx:'Dos monjes llegaron a un río donde una mujer no podía cruzar. Uno la cargó hasta la otra orilla y siguieron. Horas después el otro protestó. «Yo la dejé en la orilla —respondió el primero—. ¿Todavía la llevás vos?»',src:'Cuento zen tradicional (Tanzan y Ekido)',rf:'¿Qué cosa del pasado seguís cargando sin necesidad?',q:'¿Quién seguía cargando a la mujer?',o:['El monje que la cruzó','El monje que seguía dándole vueltas','Nadie'],a:1}
+];
+/* Dhammapada: un capítulo por enseñanza, parafraseado. Formato: [icono,título,capítulo,reflexión,texto con [[palabra clave]]] */
+const D=[
+['⚔️','El odio no se apaga con odio','Los versos gemelos','¿A quién le estás respondiendo con fuego?','El [[odio]] nunca se apaga con más odio: solo se apaga con amor. Es una ley antiquísima.'],
+['👁️','Los atentos no mueren','La atención','¿Cuántas horas de hoy viviste en piloto automático?','La [[atención]] es el camino hacia lo inmortal; la distracción, el camino hacia la muerte. Los distraídos ya están como muertos.'],
+['🐎','Mente de caballo salvaje','La mente','Probá volver a tu respiración diez veces seguidas.','La mente es inquieta, caprichosa y difícil de [[domar]]. El sabio la endereza como el flechero endereza su flecha.'],
+['🐝','La abeja no daña la flor','Las flores','¿Qué defecto ajeno mirás en vez del propio?','Como la abeja toma el néctar sin lastimar la flor, camina el sabio: no se fija en los [[defectos]] de otros sino en lo que él mismo hizo y dejó de hacer.'],
+['🌙','La noche del necio','El necio','¿Qué verdad incómoda venís esquivando?','La noche es larga para el insomne y el camino largo para el cansado; larga es la vida para el [[necio]] que no conoce la verdad.'],
+['🗿','Roca ante el viento','El sabio','¿Qué elogio o crítica te sacó del eje esta semana?','Como una roca maciza que el viento no mueve, el sabio no se altera ante el [[elogio]] ni ante el reproche.'],
+['🔥','Soltar la carga','El santo','¿Qué cargás desde hace años solo por costumbre?','Quien llegó al final del camino y soltó toda [[carga]] ya no tiene fiebre en el alma.'],
+['🏆','La batalla que importa','El millar','¿Contra qué parte tuya estás peleando hoy?','Vale más vencerte a vos mismo que ganar mil batallas contra mil enemigos: esa es la [[victoria]] verdadera.'],
+['⚡','Apurate al bien','El mal','¿Qué buena acción venís postergando?','Corré hacia el bien y frená tu mente del mal: si te demorás en lo bueno, la mente empieza a disfrutar de lo [[malo]].'],
+['🛡️','Ponete en su lugar','La violencia','¿A quién herís por cansancio o costumbre?','Todos temen al castigo, todos aman la vida. Ponete en el lugar del otro: no hieras ni hagas [[herir]].'],
+['🕯️','¿Por qué reír?','La vejez','¿Qué festejás mientras todo arde?','¿Por qué reír, por qué festejar, si el mundo arde sin pausa? Envuelto en la [[oscuridad]], ¿no vas a buscar una luz?'],
+['🏔️','Sos tu propio refugio','El ser','¿En quién delegaste tu estabilidad?','Uno mismo es su propio [[refugio]]; ¿qué otro podría serlo? Con uno bien entrenado se halla un refugio difícil de encontrar.'],
+['🫧','Burbuja y espejismo','El mundo','¿Qué parece sólido y es solo una burbuja?','Miralo como una burbuja, como un [[espejismo]]: a quien así lo ve, el rey de la muerte no lo encuentra.'],
+['🧭','Tres pasos de despierto','El Budha','Elegí uno para hoy: no dañar, hacer el bien o limpiar la mente.','No hacer el mal, cultivar el bien y [[purificar]] la propia mente: eso enseñan todos los despiertos.'],
+['🌿','Sano entre enfermos','La felicidad','¿Dónde podés elegir no entrar en la pelea?','Vivamos felices sin odiar entre quienes odian; vivamos [[sanos]] entre los enfermos del alma.'],
+['⛓️','Del apego, miedo','El apego','¿Qué perderías con más miedo?','De lo querido nace el dolor, de lo querido nace el miedo. Para quien se libró de los [[apegos]] no hay dolor: ¿de dónde vendría el miedo?'],
+['🏎️','El cochero de la ira','La cólera','¿Qué hacés en los dos segundos antes de explotar?','Quien frena la ira en plena carrera, como un cochero que detiene su carro, merece llamarse [[cochero]]; los demás solo sostienen las riendas.'],
+['🔩','El óxido nace del hierro','La impureza','¿Qué hábito tuyo te come desde adentro?','El [[óxido]] nace del hierro y termina devorándolo; así las propias malas obras llevan al descuidado a su ruina.'],
+['⚖️','Justo es discernir','El justo','¿Dónde estás juzgando de apuro?','No es justo quien impone por la fuerza; es justo quien discierne con [[imparcialidad]] lo correcto de lo incorrecto.'],
+['🛤️','Todo pasa, todo cambia','El Sendero','¿Qué estás tratando de congelar?','Todo lo compuesto es [[impermanente]], todo lo compuesto es insatisfactorio, todo carece de un yo fijo: verlo con sabiduría cansa del sufrimiento.'],
+['🪙','Cambiar poco por mucho','Misceláneas','¿Qué placer chico te cuesta un bien grande?','Si al [[renunciar]] a un placer pequeño se gana una gran felicidad, el sabio renuncia al pequeño por el grande.'],
+['🎭','Los actos te alcanzan','El sufrimiento','¿Qué acto tuyo todavía no enfrentó sus consecuencias?','Quien miente y quien niega lo que hizo terminan igual: sus propios [[actos]] los alcanzan.'],
+['🐘','Solo como el elefante','El elefante','¿Qué compañía te hace más ruido que paz?','Andá [[solo]], como el elefante en el bosque, antes que acompañado por un necio: caminá sin hacer mal y sin deseos que te arrastren.'],
+['🕸️','Cortá las raíces','El deseo','¿Qué deseo crece solo porque lo alimentás?','El deseo crece como enredadera en quien vive descuidado y salta de vida en vida como un mono tras la fruta. Cortá las [[raíces]] y el dolor no vuelve a brotar.'],
+['🧘','Calmo en tres puertas','El monje mendicante','¿Cuerpo, palabra o mente: cuál está más agitado?','Calmo en el cuerpo, calmo en la palabra, calmo en la mente: así se llama [[sereno]] quien soltó el mundo.'],
+['🪶','Noble es el que actúa','El brahmín','¿Qué te dijeron que eras y vos sabés que no?','No se es noble por el nacimiento ni por el linaje: se es noble por la [[conducta]].']
+];
+const PL=D.map(d=>d[4].match(/\[\[(.+?)\]\]/)[1]);
+D.forEach((d,i)=>{const k=PL[i],op=[k,...PL.filter((p,j)=>j!==i).sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5);T.push({id:'d'+i,x:2800+(i%3)*230,y:140+Math.floor(i/3)*125,i:d[0],t:d[1],tag:'Dhammapada · '+d[2],tx:d[4].replace(/\[\[|\]\]/g,''),src:'Dhammapada, cap. '+(i+1)+' «'+d[2]+'» (parafraseado)',rf:d[3],q:'Completá: «'+d[4].replace(/\[\[.+?\]\]/,'______')+'»',o:op,a:op.indexOf(k)})});
+T.forEach(n=>{n.r=26;n.armed=true});
+const TP={id:'templo',k:'temple',x:1000,y:170,r:44,armed:true},ALL=T.concat([TP]);
+const NEED=30;
+
+/* ===== ESTADO ===== */
+let S={learned:[],calma:60,rake:false,seen:false,kills:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem('jdz2')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('jdz2',JSON.stringify(S))}catch(e){}};
+const rank=()=>{const c=S.learned.length;return c>=40?'Bodhisattva':c>=25?'Flor de loto':c>=10?'Brote':c>=1?'Semilla':'Caminante'};
+let mo=false,tsT;
+function toast(s){const e=$('#ts');e.textContent=s;e.style.opacity=1;clearTimeout(tsT);tsT=setTimeout(()=>e.style.opacity=0,3200)}
+function hud(){$('#sc').textContent=S.learned.length+'/'+T.length;$('#kl').textContent=S.kills||0;$('#rk').textContent=rank();$('#cb').style.width=S.calma+'%'}
+
+/* ===== MUNDO ===== */
+const P={x:1000,y:1040,tx:null,ty:null,sp:3.2,r:12,lx:1000,ly:1040};
+const SX=1300,SY=250,SW=500,SH=300,sc=document.createElement('canvas');sc.width=SW;sc.height=SH;const sctx=sc.getContext('2d');
+const visited=new Set();
+if(S.rake){sctx.strokeStyle='rgba(120,100,60,.5)';sctx.lineWidth=2;for(let y=14;y<SH;y+=14){sctx.beginPath();for(let x=0;x<=SW;x+=10)sctx.lineTo(x,y+Math.sin(x/30+y)*3);sctx.stroke()}}
+const R=(a,b)=>a+Math.random()*(b-a);
+const G=Array.from({length:650},()=>({x:R(0,W),y:R(0,H),h:R(5,12)}));
+const B=Array.from({length:85},()=>({x:R(150,600),y:R(740,1110),h:R(150,260),p:R(0,6)}));
+const F=Array.from({length:45},()=>({x:R(0,W),y:R(0,H),a:R(0,6.28),s:R(.2,.6)}));
+const C=Array.from({length:7},()=>({x:R(0,W),y:R(0,H),vx:R(-.5,.5),vy:R(-.5,.5),cd:0}));
+const PATHS=[[[1000,1040],[1000,700],[1000,210]],[[1000,720],[650,560],[400,510]],[[1000,700],[1380,470],[1550,430]],[[1000,900],[600,900],[330,880]],[[1000,920],[1400,960],[1550,930]],[[1550,930],[1850,900],[2300,780]],[[2300,780],[2700,700],[2910,700]],[[2910,130],[2910,1230]]];
+const LABELS=[['Estanque',520,230],['Jardín de arena',1550,225],['Bosque de bambú',380,690],['Colina del ganso',1550,740],['Tu jardín',1000,1260],['Claro de las parábolas',2300,430],['El Sendero de Mara · Dhammapada',3030,80]];
+const FL=['🪷','🌸','🌺','🌼','🌷','🏵️','💮','🌻','🪻','🌹','🌾'];
+
+/* ===== CONTROLES ===== */
+const K={};
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();K[k]=1;P.tx=null;if(k.startsWith('arrow')||k===' ')e.preventDefault()});
+addEventListener('keyup',e=>K[e.key.toLowerCase()]=0);
+let cx=0,cy=0;
+cv.addEventListener('pointerdown',e=>{if(mo)return;P.tx=e.clientX+cx;P.ty=e.clientY+cy});
+
+/* ===== MODALES ===== */
+const show=h=>{mo=true;$('#mo').style.display='flex';M.innerHTML=h};
+const close=()=>{mo=false;$('#mo').style.display='none';hud()};
+function intro(){show(`<div class="tag">Bienvenida</div><h2>DHARMA NOIR</h2><p class="tx">Un jardín zen que muerde. Caminá con flechas o WASD, o tocá el suelo. Leé cada enseñanza y completala para que florezca tu jardín. Hay ${T.length} enseñanzas, 26 de ellas del Dhammapada.</p><p class="tx">Mara y sus venenos te cazan: la estrella roja (Ira) te persigue, el cubo magenta (Deseo) te arrastra, la niebla (Duda) te frena. Quieto 1,5 s no te ven; 3 s y los disolvés. ESPACIO o ⚡ lanza un pulso de atención por 25 de calma. Si la calma llega a 0, volvés a tu jardín. Reuní ${NEED} enseñanzas para abrir el templo.</p><div class="btns"><button id="go">▶ INSERT COIN</button></div>`);$('#go').onclick=()=>{S.seen=true;save();close()}}
+function card(n){const d=S.learned.includes(n.id);show(`<div class="tag">${n.tag}</div><h2>${n.i} ${n.t}</h2><p class="tx">${n.tx}</p><div class="src">— ${n.src}</div><div class="rf">💡 ${n.rf}</div><div class="btns">${d?'':'<button id="go">Contemplar</button>'}<button class="sec" id="cl">${d?'Seguir caminando':'Más tarde'}</button></div>`);$('#cl').onclick=close;if(!d)$('#go').onclick=()=>n.k==='breath'?breath(n):quiz(n)}
+function quiz(n){show(`<div class="tag">Reflexión</div><h2>${n.q}</h2><div id="op"></div><p class="rf" id="fb">Elegí con calma. No hay apuro.</p>`);n.o.forEach((o,i)=>{const b=document.createElement('button');b.className='op';b.textContent=o;b.onclick=()=>{if(i===n.a){b.classList.add('ok');$('#fb').textContent='Así es. Una flor se abre en tu jardín.';setTimeout(()=>learn(n),1300)}else{b.classList.add('no');b.disabled=true;$('#fb').textContent='Todavía no. Respirá y probá otra vez.'}};$('#op').appendChild(b)})}
+function breath(n){let ok=0,t0=0;show(`<div class="tag">Práctica</div><h2>🌬️ Respirá con el estanque</h2><p class="tx">Mantené apretado el botón mientras inhalás (unos 4 segundos) y soltalo para exhalar despacio. Lográ 3 ciclos parejos.</p><div id="bw"><div id="bc"></div></div><p class="rf" id="bm">Ciclos: 0/3</p><div class="btns"><button id="bb">Mantener para inhalar</button></div>`);const bc=$('#bc'),bm=$('#bm'),bb=$('#bb');
+bb.onpointerdown=e=>{e.preventDefault();t0=performance.now();bc.style.transition='transform 4s ease-in-out';bc.style.transform='scale(1.8)'};
+const up=()=>{if(!t0)return;const d=performance.now()-t0;t0=0;bc.style.transition='transform 6s ease-in-out';bc.style.transform='scale(1)';if(d>=3000&&d<=6000){ok++;bm.textContent='Ciclos: '+ok+'/3';if(ok>=3){bm.textContent='Tu respiración se volvió estanque…';setTimeout(()=>learn(n),1400)}}else bm.textContent=d<3000?'Muy corta: dejá que el aire llene más.':'Muy larga: soltá antes, sin esfuerzo.'};
+bb.onpointerup=up;bb.onpointerleave=up}
+function learn(n){if(!S.learned.includes(n.id)){const r0=rank();S.learned.push(n.id);S.calma=Math.min(100,S.calma+12);save();toast(rank()!==r0?'Ahora sos: '+rank()+' 🌱':'Una flor nueva en tu jardín 🌸')}close()}
+function fin(){if(S.learned.length<NEED){toast('El templo se abre con '+NEED+' enseñanzas. Llevás '+S.learned.length+'.');return}
+show(`<div class="tag">El templo</div><h2>⛩️ Las puertas están abiertas</h2><p class="tx">Recorriste el jardín y ${S.learned.length} flores florecen en él. Tu rango es <b>${rank()}</b>. La práctica no termina aquí: el jardín se transforma con cada vuelta, y las nubes vuelven siempre.</p><div class="btns"><button id="cl">Seguir caminando</button><button class="sec" id="rs">Empezar de nuevo</button></div>`);$('#cl').onclick=close;let s=0;$('#rs').onclick=e=>{if(!s){s=1;e.target.textContent='¿Seguro? Tocá otra vez';return}S={learned:[],calma:60,rake:false,seen:true};save();location.reload()}}
+function openNode(n){if(n.k==='temple')return fin();if(n.k==='rake'&&!S.rake){toast('Esta arena espera tus pasos: recorrela despacio para trazar surcos.');return}card(n)}
+$('#hp').onclick=()=>{if(!mo)intro()};$('#aw').onclick=pulse;
+
+/* ===== ACTUALIZAR ===== */
+let t=0,still=0,still0=0,sv=0,hurt=0,wave=null,pcd=0;
+const E=Array.from({length:30},(_,i)=>({t:i%3,r:i%3==2?70:16,a:R(0,6.28),dead:0,x:i<14?R(300,W-800):R(2750,3400),y:i<14?R(100,H-300):R(100,1150)}));
+function pulse(){if(mo||pcd>0)return;if(S.calma<25){toast('Poca calma para el pulso de atención…');return}S.calma-=25;pcd=90;wave={x:P.x,y:P.y,r:0};E.forEach(e=>{if(!e.dead&&Math.hypot(P.x-e.x,P.y-e.y)<260){e.dead=900;S.kills=(S.kills||0)+1}});toast('⚡ Pulso de atención')}
+function update(){
+ t++;if(mo)return;
+ let mx=(K.arrowright||K.d?1:0)-(K.arrowleft||K.a?1:0),my=(K.arrowdown||K.s?1:0)-(K.arrowup||K.w?1:0),vx=0,vy=0;
+ if(mx||my){const l=Math.hypot(mx,my);vx=mx/l*P.sp;vy=my/l*P.sp}
+ else if(P.tx!=null){const dx=P.tx-P.x,dy=P.ty-P.y,d=Math.hypot(dx,dy);if(d>5){vx=dx/d*P.sp;vy=dy/d*P.sp}else P.tx=null}
+ P.lx=P.x;P.ly=P.y;P.x=Math.max(20,Math.min(W-20,P.x+vx));P.y=Math.max(20,Math.min(H-20,P.y+vy));
+ const mv=vx||vy;
+ if(mv)still=0;else still+=1/60;
+ if(still>1.5)S.calma=Math.min(100,S.calma+.05);
+ if(++sv>300){sv=0;save()}
+ // arena
+ if(mv&&P.x>SX&&P.x<SX+SW&&P.y>SY&&P.y<SY+SH){const dx=P.x-P.lx,dy=P.y-P.ly,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;sctx.strokeStyle='rgba(120,100,60,.55)';sctx.lineWidth=2;[-8,0,8].forEach(o=>{sctx.beginPath();sctx.moveTo(P.lx-SX+nx*o,P.ly-SY+ny*o);sctx.lineTo(P.x-SX+nx*o,P.y-SY+ny*o);sctx.stroke()});visited.add(Math.floor((P.x-SX)/25)+','+Math.floor((P.y-SY)/25));
+  if(!S.rake&&visited.size>=130){S.rake=true;S.calma=Math.min(100,S.calma+8);save();toast('¡Arena rastrillada! Se reveló la enseñanza del surco.')}}
+ // nubes
+ C.forEach(c=>{c.x+=c.vx;c.y+=c.vy;if(c.x<-50)c.x=W+50;if(c.x>W+50)c.x=-50;if(c.y<-50)c.y=H+50;if(c.y>H+50)c.y=-50;c.cd--;
+  if(c.cd<=0&&still<1.5&&Math.hypot(P.x-c.x,P.y-c.y)<P.r+28){S.calma=Math.max(0,S.calma-10);c.cd=360;c.x+=R(-300,300);c.y+=R(-300,300);toast('Un pensamiento te distrajo… quedate quieto y soltalo.')}});
+ E.forEach(e=>{if(e.dead>0){e.dead--;return}const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1;if(e.t===0){if(still<1.5&&d<380){e.x+=dx/d*2.1;e.y+=dy/d*2.1}else{e.x+=Math.cos(e.a)*.6;e.y+=Math.sin(e.a)*.6;e.a+=R(-.2,.2)}}else{if(e.t===1&&still<1.5&&d<280){P.x+=dx/d*.9;P.y+=dy/d*.9}if(e.t===2&&d<e.r){P.x-=(P.x-P.lx)*.5;P.y-=(P.y-P.ly)*.5}e.x+=Math.cos(e.a)*.4;e.y+=Math.sin(e.a)*.4;e.a+=R(-.1,.1)}e.x=Math.max(0,Math.min(W,e.x));e.y=Math.max(0,Math.min(H,e.y));if(still>3&&d<140){e.dead=900;S.kills=(S.kills||0)+1;toast('La quietud disolvió un veneno')}if(e.t<2&&hurt<=0&&d<P.r+e.r){S.calma=Math.max(0,S.calma-18);hurt=60;P.x-=dx/d*45;P.y-=dy/d*45;toast(e.t?'El Deseo te arrastró…':'La Ira te mordió…')}});
+ if(hurt>0)hurt--;if(pcd>0)pcd--;if(wave){wave.r+=9;if(wave.r>280)wave=null}if(K[' ']){K[' ']=0;pulse()}
+ if(S.calma<=0){P.x=1000;P.y=1040;P.tx=null;S.calma=40;toast('Mara te venció esta vez. Volvés a tu jardín.')}
+ F.forEach(f=>{f.a+=R(-.1,.1);f.x+=Math.cos(f.a)*f.s;f.y+=Math.sin(f.a)*f.s});
+ // nodos
+ ALL.forEach(n=>{const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<n.r+14){if(n.armed){n.armed=false;P.tx=null;openNode(n)}}else if(d>n.r+60)n.armed=true});
+ if(t%10==0)hud();
+}
+
+/* ===== DIBUJO ===== */
+function draw(){
+ ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#1a2417';ctx.fillRect(0,0,vw,vh);
+ cx=vw>=W?(W-vw)/2:Math.max(0,Math.min(W-vw,P.x-vw/2));cy=vh>=H?(H-vh)/2:Math.max(0,Math.min(H-vh,P.y-vh/2));
+ ctx.translate(-cx,-cy);
+ let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a3a24');g.addColorStop(1,'#223020');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='#3b5232';ctx.lineWidth=1.5;G.forEach(o=>{ctx.beginPath();ctx.moveTo(o.x,o.y);ctx.lineTo(o.x+2,o.y-o.h);ctx.stroke()});
+ // senderos
+ ctx.strokeStyle='#3a4a34';ctx.lineWidth=34;ctx.lineCap='round';ctx.lineJoin='round';PATHS.forEach(p=>{ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke()});
+ // etiquetas
+ ctx.font='22px "Press Start 2P",monospace';ctx.textAlign='center';ctx.fillStyle='rgba(230,240,220,.12)';LABELS.forEach(l=>ctx.fillText(l[0],l[1],l[2]));
+ // colina
+ g=ctx.createRadialGradient(1550,950,20,1550,950,240);g.addColorStop(0,'#4a6a3c');g.addColorStop(1,'rgba(74,106,60,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(1550,950,240,0,6.3);ctx.fill();
+ // arena
+ ctx.fillStyle='#b9a77c';ctx.beginPath();ctx.roundRect(SX,SY,SW,SH,18);ctx.fill();ctx.drawImage(sc,SX,SY);
+ ctx.strokeStyle='#5d6a50';ctx.lineWidth=6;ctx.stroke();
+ ctx.fillStyle='#6b7466';[[1470,380,18],[1600,500,14],[1680,420,22]].forEach(r=>{ctx.beginPath();ctx.ellipse(r[0],r[1],r[2]*1.3,r[2],0,0,6.3);ctx.fill()});
+ // estanque
+ g=ctx.createRadialGradient(520,330,10,520,330,270);g.addColorStop(0,'#3d7480');g.addColorStop(1,'#254a56');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(520,330,270,150,0,0,6.3);ctx.fill();
+ ctx.strokeStyle='rgba(200,235,235,.25)';ctx.lineWidth=2;for(let i=0;i<3;i++){const k=((t/2+i*60)%180)/180;ctx.globalAlpha=1-k;ctx.beginPath();ctx.ellipse(520,330,40+k*200,20+k*110,0,0,6.3);ctx.stroke()}ctx.globalAlpha=1;
+ ctx.fillStyle='#4f8a4a';[[380,310],[560,270],[680,360],[450,390]].forEach(p=>{ctx.beginPath();ctx.arc(p[0],p[1],16,0,5.6);ctx.lineTo(p[0],p[1]);ctx.fill()});
+ // bambú
+ B.forEach(b=>{const s=Math.sin(t/60+b.p)*4;ctx.strokeStyle='#5f8a4c';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.quadraticCurveTo(b.x+s/2,b.y-b.h/2,b.x+s,b.y-b.h);ctx.stroke();ctx.strokeStyle='#8fb774';ctx.lineWidth=2;for(let j=1;j<4;j++){const yy=b.y-b.h*j/4;ctx.beginPath();ctx.moveTo(b.x-4+s*j/4,yy);ctx.lineTo(b.x+4+s*j/4,yy);ctx.stroke()}});
+ // jardín propio
+ ctx.fillStyle='#2e2418';ctx.beginPath();ctx.ellipse(1000,1175,330,110,0,0,6.3);ctx.fill();
+ ctx.textBaseline='middle';ctx.font='34px serif';
+ S.learned.forEach((id,i)=>{const a=i*2.4,r=30+(i%5)*38,x=1000+Math.cos(a)*r*1.6,y=1180+Math.sin(a)*r*.55+Math.sin(t/50+i)*2;ctx.fillText(FL[T.findIndex(n=>n.id===id)%FL.length],x,y)});
+ // templo
+ const open=S.learned.length>=NEED;
+ if(open){g=ctx.createRadialGradient(1000,170,10,1000,170,130);g.addColorStop(0,'rgba(230,200,117,.45)');g.addColorStop(1,'rgba(230,200,117,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(1000,170,130,0,6.3);ctx.fill()}
+ ctx.fillStyle='#6b3b2e';ctx.fillRect(960,150,80,50);ctx.fillStyle=open?'#e6c875':'#241a14';ctx.fillRect(988,164,24,36);
+ ctx.fillStyle='#2b2f33';[[940,150,120],[955,125,90],[970,102,60]].forEach(r=>{ctx.beginPath();ctx.moveTo(r[0]-10,r[1]);ctx.lineTo(r[0]+r[2]/2+10,r[1]-24);ctx.lineTo(r[0]+r[2]+10,r[1]);ctx.fill()});
+ // nodos
+ ctx.font='22px serif';
+ T.forEach(n=>{const d=S.learned.includes(n.id),p=1+Math.sin(t/30+n.x)*.08;
+  ctx.fillStyle=d?'rgba(0,240,255,.3)':'rgba(255,43,214,.3)';ctx.beginPath();ctx.arc(n.x,n.y,(n.r+10)*p,0,6.3);ctx.fill();
+  ctx.fillStyle=d?'#06323a':'#2a0a26';ctx.strokeStyle=d?'#00f0ff':'#ff2bd6';ctx.lineWidth=2;ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,6.3);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#fff';ctx.fillText(n.i,n.x,n.y+1);
+  if(n.k==='rake'&&!S.rake){ctx.font='15px Georgia';ctx.fillStyle='#e8ddb8';ctx.fillText(Math.min(99,Math.round(visited.size/1.3))+'%',n.x,n.y+40);ctx.font='22px serif'}});
+ // nubes
+ C.forEach(c=>{ctx.fillStyle=still>1.5?'rgba(160,175,200,.15)':'rgba(160,175,200,.5)';[[0,0,24],[-20,6,17],[20,6,18],[0,-10,16]].forEach(q=>{ctx.beginPath();ctx.arc(c.x+q[0],c.y+q[1],q[2],0,6.3);ctx.fill()})});
+ E.forEach(e=>{if(e.dead>0)return;ctx.save();ctx.translate(e.x,e.y);if(e.t===2){const g2=ctx.createRadialGradient(0,0,5,0,0,e.r);g2.addColorStop(0,'rgba(10,10,20,.8)');g2.addColorStop(1,'rgba(10,10,20,0)');ctx.fillStyle=g2;ctx.beginPath();ctx.arc(0,0,e.r,0,6.3);ctx.fill()}else{const c=e.t?'#ff2bd6':'#ff3b3b';ctx.shadowColor=c;ctx.shadowBlur=18;ctx.fillStyle=c;ctx.rotate(t/(e.t?40:15));ctx.beginPath();if(e.t){ctx.rect(-10,-10,20,20)}else{for(let k=0;k<6;k++){const a=k*1.047,r=k%2?8:19;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath()}ctx.fill()}ctx.restore()});
+ if(wave){ctx.strokeStyle='rgba(0,240,255,'+(1-wave.r/280)+')';ctx.lineWidth=4;ctx.beginPath();ctx.arc(wave.x,wave.y,wave.r,0,6.3);ctx.stroke()}
+ // jugador
+ const pl=still>1.5?1+Math.sin(t/20)*.25:1;
+ ctx.fillStyle='rgba(240,220,140,.3)';ctx.beginPath();ctx.arc(P.x,P.y,(P.r+6)*pl,0,6.3);ctx.fill();
+ ctx.fillStyle='#e6c875';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(P.x,P.y,P.r,0,6.3);ctx.fill();ctx.stroke();
+ // noche y luciérnagas
+ ctx.setTransform(1,0,0,1,0,0);
+ const nt=(Math.sin(t/900)+1)/2*.5;ctx.fillStyle='rgba(6,10,32,'+nt+')';ctx.fillRect(0,0,vw,vh);
+ ctx.fillStyle='rgba(255,240,150,'+Math.min(1,nt*2+.15)+')';F.forEach(f=>{const x=f.x-cx,y=f.y-cy;if(x>0&&x<vw&&y>0&&y<vh){ctx.beginPath();ctx.arc(x,y,2.2,0,6.3);ctx.fill()}});
+ g=ctx.createRadialGradient(vw/2,vh/2,Math.min(vw,vh)*.35,vw/2,vh/2,Math.max(vw,vh)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,'+((1-S.calma/100)*.55+.3)+')');ctx.fillStyle=g;ctx.fillRect(0,0,vw,vh);
+}
+function loop(){update();draw();if(hurt>0){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='rgba(255,40,60,'+hurt/150+')';ctx.fillRect(0,0,vw,vh)}requestAnimationFrame(loop)}
+hud();if(!S.seen)intro();loop();
+</script>
+</body>
+</html>
