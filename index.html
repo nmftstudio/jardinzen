@@ -35,7 +35,7 @@ button.pill{cursor:pointer}
 #bc{width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,#c6e3d8,#3f7a78);box-shadow:0 0 30px #5fa8a0;transform:scale(1)}
 #ts{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%);background:rgba(20,28,18,.92);border:1px solid var(--bd);border-radius:20px;padding:8px 18px;font-size:18px;opacity:0;transition:opacity .4s;pointer-events:none;max-width:90vw;text-align:center;z-index:6}
 @media (prefers-reduced-motion:reduce){.card{animation:none}.bar i{transition:none}}
-canvas{filter:saturate(1.6) contrast(1.2) brightness(.82) hue-rotate(-14deg)}body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 1px,transparent 1px 3px)}.card{border:2px solid var(--bd);border-radius:2px;box-shadow:0 0 30px rgba(255,43,214,.4)}.card h2{font-size:30px;text-transform:uppercase;letter-spacing:1px;color:var(--ac);text-shadow:0 0 8px var(--ac)}.tx{font-size:24px}.rf{font-size:22px;border-left-color:var(--bd)}.src,.tag{font-size:20px}.pill{font-size:21px;border-radius:2px;box-shadow:0 0 10px rgba(0,240,255,.3)}.op,.card button{font-size:23px!important;border-radius:2px!important}#aw{border-color:var(--gd);color:var(--gd)}
+canvas{filter:saturate(1.6) contrast(1.2) brightness(.82) hue-rotate(-14deg)}body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 1px,transparent 1px 3px)}.card{border:2px solid var(--bd);border-radius:2px;box-shadow:0 0 30px rgba(255,43,214,.4)}.card h2{font-size:30px;text-transform:uppercase;letter-spacing:1px;color:var(--ac);text-shadow:0 0 8px var(--ac)}.tx{font-size:24px}.rf{font-size:22px;border-left-color:var(--bd)}.src,.tag{font-size:20px}.pill{font-size:21px;border-radius:2px;box-shadow:0 0 10px rgba(0,240,255,.3)}.op,.card button{font-size:23px!important;border-radius:2px!important}#aw{border-color:var(--gd);color:var(--gd)}textarea{width:100%;min-height:72px;background:#05060a;color:var(--tx);border:1px solid var(--bd);font:inherit;font-size:21px;padding:8px;margin-bottom:12px;border-radius:2px;resize:vertical;user-select:text;-webkit-user-select:text}
 </style>
 </head>
 <body>
@@ -43,7 +43,7 @@ canvas{filter:saturate(1.6) contrast(1.2) brightness(.82) hue-rotate(-14deg)}bod
 <div id="hud">
   <div class="pill">🌱 <b id="sc">0/11</b> <span id="rk">Caminante</span></div>
   <div class="pill">🕊️ Calma <span class="bar"><i id="cb"></i></span></div>
-  <button class="pill" id="aw">⚡ ATENCIÓN <b id="kl">0</b></button><button class="pill" id="hp" aria-label="Ayuda">?</button>
+  <div class="pill" id="se">🌸</div><button class="pill" id="aw">⚡ ATENCIÓN <b id="kl">0</b></button><button class="pill" id="sn" aria-label="Sonido">🔇</button><button class="pill" id="bk" aria-label="Diario">📓</button><button class="pill" id="hp" aria-label="Ayuda">?</button>
 </div>
 <div id="mo"><div class="card" id="m"></div></div>
 <div id="ts"></div>
@@ -115,7 +115,7 @@ const save=()=>{try{localStorage.setItem('jdz2',JSON.stringify(S))}catch(e){}};
 const rank=()=>{const c=S.learned.length;return c>=40?'Bodhisattva':c>=25?'Flor de loto':c>=10?'Brote':c>=1?'Semilla':'Caminante'};
 let mo=false,tsT;
 function toast(s){const e=$('#ts');e.textContent=s;e.style.opacity=1;clearTimeout(tsT);tsT=setTimeout(()=>e.style.opacity=0,3200)}
-function hud(){$('#sc').textContent=S.learned.length+'/'+T.length;$('#kl').textContent=S.kills||0;$('#rk').textContent=rank();$('#cb').style.width=S.calma+'%'}
+function hud(){$('#sc').textContent=S.learned.length+'/'+T.length;$('#kl').textContent=S.kills||0;$('#se').textContent=SN[season][0];$('#rk').textContent=rank();$('#cb').style.width=S.calma+'%'}
 
 /* ===== MUNDO ===== */
 const P={x:1000,y:1040,tx:null,ty:null,sp:3.2,r:12,lx:1000,ly:1040};
@@ -133,7 +133,7 @@ const FL=['🪷','🌸','🌺','🌼','🌷','🏵️','💮','🌻','🪻','�
 
 /* ===== CONTROLES ===== */
 const K={};
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();K[k]=1;P.tx=null;if(k.startsWith('arrow')||k===' ')e.preventDefault()});
+addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;const k=e.key.toLowerCase();K[k]=1;P.tx=null;if(k.startsWith('arrow')||k===' ')e.preventDefault()});
 addEventListener('keyup',e=>K[e.key.toLowerCase()]=0);
 let cx=0,cy=0;
 cv.addEventListener('pointerdown',e=>{if(mo)return;P.tx=e.clientX+cx;P.ty=e.clientY+cy});
@@ -141,32 +141,45 @@ cv.addEventListener('pointerdown',e=>{if(mo)return;P.tx=e.clientX+cx;P.ty=e.clie
 /* ===== MODALES ===== */
 const show=h=>{mo=true;$('#mo').style.display='flex';M.innerHTML=h};
 const close=()=>{mo=false;$('#mo').style.display='none';hud()};
-function intro(){show(`<div class="tag">Bienvenida</div><h2>DHARMA NOIR</h2><p class="tx">Un jardín zen que muerde. Caminá con flechas o WASD, o tocá el suelo. Leé cada enseñanza y completala para que florezca tu jardín. Hay ${T.length} enseñanzas, 26 de ellas del Dhammapada.</p><p class="tx">Mara y sus venenos te cazan: la estrella roja (Ira) te persigue, el cubo magenta (Deseo) te arrastra, la niebla (Duda) te frena. Quieto 1,5 s no te ven; 3 s y los disolvés. ESPACIO o ⚡ lanza un pulso de atención por 25 de calma. Si la calma llega a 0, volvés a tu jardín. Reuní ${NEED} enseñanzas para abrir el templo.</p><div class="btns"><button id="go">▶ INSERT COIN</button></div>`);$('#go').onclick=()=>{S.seen=true;save();close()}}
-function card(n){const d=S.learned.includes(n.id);show(`<div class="tag">${n.tag}</div><h2>${n.i} ${n.t}</h2><p class="tx">${n.tx}</p><div class="src">— ${n.src}</div><div class="rf">💡 ${n.rf}</div><div class="btns">${d?'':'<button id="go">Contemplar</button>'}<button class="sec" id="cl">${d?'Seguir caminando':'Más tarde'}</button></div>`);$('#cl').onclick=close;if(!d)$('#go').onclick=()=>n.k==='breath'?breath(n):quiz(n)}
+function intro(){show(`<div class="tag">Bienvenida</div><h2>DHARMA NOIR</h2><p class="tx">Un jardín zen que muerde. Caminá con flechas o WASD, o tocá el suelo. Leé cada enseñanza y completala para que florezca tu jardín. Hay ${T.length} enseñanzas, 26 de ellas del Dhammapada.</p><p class="tx">Mara y sus venenos te cazan: la estrella roja (Ira) te persigue, el cubo magenta (Deseo) te arrastra, la niebla (Duda) te frena. Quieto 1,5 s no te ven; 3 s y los disolvés. ESPACIO o ⚡ lanza un pulso de atención por 25 de calma. Si la calma llega a 0, volvés a tu jardín. Reuní ${NEED} enseñanzas para abrir el templo.</p><div class="btns"><button id="go">▶ INSERT COIN</button></div>`);$('#go').onclick=()=>{S.seen=true;save();close();if(!snd)toggleSnd()}}
+function card(n){const d=S.learned.includes(n.id);show(`<div class="tag">${n.tag}</div><h2>${n.i} ${n.t}</h2><p class="tx">${n.tx}</p><div class="src">— ${n.src}</div><div class="rf">💡 ${n.rf}</div><textarea id="dj" maxlength="500" placeholder="Tu reflexión para el diario (opcional)">${esc((S.diary||{})[n.id]||'')}</textarea><div class="btns">${d?'':'<button id="go">Contemplar</button>'}<button class="sec" id="cl">${d?'Seguir caminando':'Más tarde'}</button></div>`);const sv2=()=>{const x=$('#dj').value.trim();if(x){S.diary=S.diary||{};S.diary[n.id]=x;save()}};$('#cl').onclick=()=>{sv2();close()};if(!d)$('#go').onclick=()=>{sv2();n.k==='breath'?breath(n):quiz(n)}}
 function quiz(n){show(`<div class="tag">Reflexión</div><h2>${n.q}</h2><div id="op"></div><p class="rf" id="fb">Elegí con calma. No hay apuro.</p>`);n.o.forEach((o,i)=>{const b=document.createElement('button');b.className='op';b.textContent=o;b.onclick=()=>{if(i===n.a){b.classList.add('ok');$('#fb').textContent='Así es. Una flor se abre en tu jardín.';setTimeout(()=>learn(n),1300)}else{b.classList.add('no');b.disabled=true;$('#fb').textContent='Todavía no. Respirá y probá otra vez.'}};$('#op').appendChild(b)})}
 function breath(n){let ok=0,t0=0;show(`<div class="tag">Práctica</div><h2>🌬️ Respirá con el estanque</h2><p class="tx">Mantené apretado el botón mientras inhalás (unos 4 segundos) y soltalo para exhalar despacio. Lográ 3 ciclos parejos.</p><div id="bw"><div id="bc"></div></div><p class="rf" id="bm">Ciclos: 0/3</p><div class="btns"><button id="bb">Mantener para inhalar</button></div>`);const bc=$('#bc'),bm=$('#bm'),bb=$('#bb');
 bb.onpointerdown=e=>{e.preventDefault();t0=performance.now();bc.style.transition='transform 4s ease-in-out';bc.style.transform='scale(1.8)'};
 const up=()=>{if(!t0)return;const d=performance.now()-t0;t0=0;bc.style.transition='transform 6s ease-in-out';bc.style.transform='scale(1)';if(d>=3000&&d<=6000){ok++;bm.textContent='Ciclos: '+ok+'/3';if(ok>=3){bm.textContent='Tu respiración se volvió estanque…';setTimeout(()=>learn(n),1400)}}else bm.textContent=d<3000?'Muy corta: dejá que el aire llene más.':'Muy larga: soltá antes, sin esfuerzo.'};
 bb.onpointerup=up;bb.onpointerleave=up}
-function learn(n){if(!S.learned.includes(n.id)){const r0=rank();S.learned.push(n.id);S.calma=Math.min(100,S.calma+12);save();toast(rank()!==r0?'Ahora sos: '+rank()+' 🌱':'Una flor nueva en tu jardín 🌸')}close()}
+function learn(n){if(!S.learned.includes(n.id)){const r0=rank();S.learned.push(n.id);sfx([523,659,784,1046]);S.calma=Math.min(100,S.calma+12);save();toast(rank()!==r0?'Ahora sos: '+rank()+' 🌱':'Una flor nueva en tu jardín 🌸')}close()}
 function fin(){if(S.learned.length<NEED){toast('El templo se abre con '+NEED+' enseñanzas. Llevás '+S.learned.length+'.');return}
 show(`<div class="tag">El templo</div><h2>⛩️ Las puertas están abiertas</h2><p class="tx">Recorriste el jardín y ${S.learned.length} flores florecen en él. Tu rango es <b>${rank()}</b>. La práctica no termina aquí: el jardín se transforma con cada vuelta, y las nubes vuelven siempre.</p><div class="btns"><button id="cl">Seguir caminando</button><button class="sec" id="rs">Empezar de nuevo</button></div>`);$('#cl').onclick=close;let s=0;$('#rs').onclick=e=>{if(!s){s=1;e.target.textContent='¿Seguro? Tocá otra vez';return}S={learned:[],calma:60,rake:false,seen:true};save();location.reload()}}
 function openNode(n){if(n.k==='temple')return fin();if(n.k==='rake'&&!S.rake){toast('Esta arena espera tus pasos: recorrela despacio para trazar surcos.');return}card(n)}
-$('#hp').onclick=()=>{if(!mo)intro()};$('#aw').onclick=pulse;
+$('#hp').onclick=()=>{if(!mo)intro()};$('#aw').onclick=pulse;$('#bk').onclick=()=>{if(!mo)diary()};$('#sn').onclick=toggleSnd;
 
 /* ===== ACTUALIZAR ===== */
+const SN=[['🌸 Primavera','#4a7a3a','255,150,200'],['☀️ Verano','#6a8a2a','255,220,120'],['🍂 Otoño','#8a5a2a','230,130,40'],['❄️ Invierno','#3a5a7a','220,235,255']];
+let season=[1,1,2,2,2,3,3,3,0,0,0,1][new Date().getMonth()];
+const SP=Array.from({length:80},()=>({x:R(0,innerWidth),y:R(0,innerHeight),v:R(.4,1.4),s:R(1.5,3.5),p:R(0,6)}));
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+/* ===== SONIDO: drone + chiptune pentatónico (mayor en primavera/verano, menor en otoño/invierno) ===== */
+let AC=null,snd=false,mg=null,step=0,nextT=0;
+function note(f,t0,d,ty,v){const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(mg);o.start(t0);o.stop(t0+d)}
+function sfx(a){if(!snd||!AC)return;const n=AC.currentTime;a.forEach((f,i)=>note(f,n+i*.07,.16,'square',.12))}
+function initSnd(){if(AC)return;AC=new(window.AudioContext||window.webkitAudioContext)();mg=AC.createGain();mg.gain.value=.22;mg.connect(AC.destination);[55,82.4].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;o.detune.value=i*6;g.gain.value=.3;o.connect(g);g.connect(mg);o.start()})}
+function toggleSnd(){snd=!snd;if(snd){initSnd();AC.resume();nextT=AC.currentTime+.1}else if(AC)AC.suspend();$('#sn').textContent=snd?'🔊':'🔇'}
+function seqTick(){if(!snd||!AC||AC.state!=='running')return;const near=E.some(e=>!e.dead&&e.t<2&&Math.hypot(P.x-e.x,P.y-e.y)<320),sc=season<2?[0,2,4,7,9]:[0,3,5,7,10],dt=near?.15:.26;if(nextT<AC.currentTime)nextT=AC.currentTime+.05;while(nextT<AC.currentTime+.2){const deg=sc[(step*3+(step>>3))%5]+[0,0,-2,3][(step>>4)&3];note(220*Math.pow(2,deg/12)*(step%8<4?1:2),nextT,.2,'square',near?.09:.06);if(step%4===0)note(55*Math.pow(2,sc[(step>>2)%5]/12),nextT,.3,'triangle',.18);step++;nextT+=dt}}
+/* ===== DIARIO ===== */
+function diary(){const L=T.filter(n=>S.diary&&S.diary[n.id]);show(`<div class="tag">Diario</div><h2>📓 Tu diario</h2>${L.length?L.map(n=>`<div class="rf"><b>${n.i} ${esc(n.t)}</b><br>${esc(n.rf)}<br><i>${esc(S.diary[n.id])}</i></div>`).join(''):'<p class="tx">Todavía no escribiste nada. Al leer una enseñanza, anotá tu reflexión en el cuadro y aparece acá.</p>'}<div class="btns">${L.length?'<button id="cp">Copiar todo</button>':''}<button class="sec" id="cl">Cerrar</button></div>`);$('#cl').onclick=close;if(L.length)$('#cp').onclick=()=>{const x=L.map(n=>n.t+'\n'+n.rf+'\n'+S.diary[n.id]).join('\n\n');try{navigator.clipboard.writeText(x).then(()=>toast('Diario copiado'),()=>toast('No se pudo copiar'))}catch(e){toast('No se pudo copiar')}}}
 let t=0,still=0,still0=0,sv=0,hurt=0,wave=null,pcd=0;
 const E=Array.from({length:30},(_,i)=>({t:i%3,r:i%3==2?70:16,a:R(0,6.28),dead:0,x:i<14?R(300,W-800):R(2750,3400),y:i<14?R(100,H-300):R(100,1150)}));
-function pulse(){if(mo||pcd>0)return;if(S.calma<25){toast('Poca calma para el pulso de atención…');return}S.calma-=25;pcd=90;wave={x:P.x,y:P.y,r:0};E.forEach(e=>{if(!e.dead&&Math.hypot(P.x-e.x,P.y-e.y)<260){e.dead=900;S.kills=(S.kills||0)+1}});toast('⚡ Pulso de atención')}
+function pulse(){if(mo||pcd>0)return;if(S.calma<25){toast('Poca calma para el pulso de atención…');return}S.calma-=25;pcd=90;sfx([880,660,440,220]);wave={x:P.x,y:P.y,r:0};E.forEach(e=>{if(!e.dead&&Math.hypot(P.x-e.x,P.y-e.y)<260){e.dead=900;S.kills=(S.kills||0)+1}});toast('⚡ Pulso de atención')}
 function update(){
- t++;if(mo)return;
+ t++;if(t%10800===0){season=(season+1)%4;toast('Cambió la estación: '+SN[season][0])}if(mo)return;
  let mx=(K.arrowright||K.d?1:0)-(K.arrowleft||K.a?1:0),my=(K.arrowdown||K.s?1:0)-(K.arrowup||K.w?1:0),vx=0,vy=0;
  if(mx||my){const l=Math.hypot(mx,my);vx=mx/l*P.sp;vy=my/l*P.sp}
  else if(P.tx!=null){const dx=P.tx-P.x,dy=P.ty-P.y,d=Math.hypot(dx,dy);if(d>5){vx=dx/d*P.sp;vy=dy/d*P.sp}else P.tx=null}
  P.lx=P.x;P.ly=P.y;P.x=Math.max(20,Math.min(W-20,P.x+vx));P.y=Math.max(20,Math.min(H-20,P.y+vy));
  const mv=vx||vy;
  if(mv)still=0;else still+=1/60;
- if(still>1.5)S.calma=Math.min(100,S.calma+.05);
+ if(still>1.5)S.calma=Math.min(100,S.calma+(season===3?.03:.05));
  if(++sv>300){sv=0;save()}
  // arena
  if(mv&&P.x>SX&&P.x<SX+SW&&P.y>SY&&P.y<SY+SH){const dx=P.x-P.lx,dy=P.y-P.ly,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;sctx.strokeStyle='rgba(120,100,60,.55)';sctx.lineWidth=2;[-8,0,8].forEach(o=>{sctx.beginPath();sctx.moveTo(P.lx-SX+nx*o,P.ly-SY+ny*o);sctx.lineTo(P.x-SX+nx*o,P.y-SY+ny*o);sctx.stroke()});visited.add(Math.floor((P.x-SX)/25)+','+Math.floor((P.y-SY)/25));
@@ -174,7 +187,7 @@ function update(){
  // nubes
  C.forEach(c=>{c.x+=c.vx;c.y+=c.vy;if(c.x<-50)c.x=W+50;if(c.x>W+50)c.x=-50;if(c.y<-50)c.y=H+50;if(c.y>H+50)c.y=-50;c.cd--;
   if(c.cd<=0&&still<1.5&&Math.hypot(P.x-c.x,P.y-c.y)<P.r+28){S.calma=Math.max(0,S.calma-10);c.cd=360;c.x+=R(-300,300);c.y+=R(-300,300);toast('Un pensamiento te distrajo… quedate quieto y soltalo.')}});
- E.forEach(e=>{if(e.dead>0){e.dead--;return}const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1;if(e.t===0){if(still<1.5&&d<380){e.x+=dx/d*2.1;e.y+=dy/d*2.1}else{e.x+=Math.cos(e.a)*.6;e.y+=Math.sin(e.a)*.6;e.a+=R(-.2,.2)}}else{if(e.t===1&&still<1.5&&d<280){P.x+=dx/d*.9;P.y+=dy/d*.9}if(e.t===2&&d<e.r){P.x-=(P.x-P.lx)*.5;P.y-=(P.y-P.ly)*.5}e.x+=Math.cos(e.a)*.4;e.y+=Math.sin(e.a)*.4;e.a+=R(-.1,.1)}e.x=Math.max(0,Math.min(W,e.x));e.y=Math.max(0,Math.min(H,e.y));if(still>3&&d<140){e.dead=900;S.kills=(S.kills||0)+1;toast('La quietud disolvió un veneno')}if(e.t<2&&hurt<=0&&d<P.r+e.r){S.calma=Math.max(0,S.calma-18);hurt=60;P.x-=dx/d*45;P.y-=dy/d*45;toast(e.t?'El Deseo te arrastró…':'La Ira te mordió…')}});
+ E.forEach(e=>{if(e.dead>0){e.dead--;return}const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1;if(e.t===0){if(still<1.5&&d<380){const sp=[2.1,2.6,2.1,1.6][season];e.x+=dx/d*sp;e.y+=dy/d*sp}else{e.x+=Math.cos(e.a)*.6;e.y+=Math.sin(e.a)*.6;e.a+=R(-.2,.2)}}else{if(e.t===1&&still<1.5&&d<280){P.x+=dx/d*.9;P.y+=dy/d*.9}if(e.t===2&&d<e.r){P.x-=(P.x-P.lx)*.5;P.y-=(P.y-P.ly)*.5}e.x+=Math.cos(e.a)*.4;e.y+=Math.sin(e.a)*.4;e.a+=R(-.1,.1)}e.x=Math.max(0,Math.min(W,e.x));e.y=Math.max(0,Math.min(H,e.y));if(still>3&&d<140){e.dead=900;S.kills=(S.kills||0)+1;toast('La quietud disolvió un veneno')}if(e.t<2&&hurt<=0&&d<P.r+e.r){S.calma=Math.max(0,S.calma-18);hurt=60;sfx([110,82]);P.x-=dx/d*45;P.y-=dy/d*45;toast(e.t?'El Deseo te arrastró…':'La Ira te mordió…')}});
  if(hurt>0)hurt--;if(pcd>0)pcd--;if(wave){wave.r+=9;if(wave.r>280)wave=null}if(K[' ']){K[' ']=0;pulse()}
  if(S.calma<=0){P.x=1000;P.y=1040;P.tx=null;S.calma=40;toast('Mara te venció esta vez. Volvés a tu jardín.')}
  F.forEach(f=>{f.a+=R(-.1,.1);f.x+=Math.cos(f.a)*f.s;f.y+=Math.sin(f.a)*f.s});
@@ -189,7 +202,7 @@ function draw(){
  cx=vw>=W?(W-vw)/2:Math.max(0,Math.min(W-vw,P.x-vw/2));cy=vh>=H?(H-vh)/2:Math.max(0,Math.min(H-vh,P.y-vh/2));
  ctx.translate(-cx,-cy);
  let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a3a24');g.addColorStop(1,'#223020');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- ctx.strokeStyle='#3b5232';ctx.lineWidth=1.5;G.forEach(o=>{ctx.beginPath();ctx.moveTo(o.x,o.y);ctx.lineTo(o.x+2,o.y-o.h);ctx.stroke()});
+ ctx.strokeStyle=SN[season][1];ctx.lineWidth=1.5;G.forEach(o=>{ctx.beginPath();ctx.moveTo(o.x,o.y);ctx.lineTo(o.x+2,o.y-o.h);ctx.stroke()});
  // senderos
  ctx.strokeStyle='#3a4a34';ctx.lineWidth=34;ctx.lineCap='round';ctx.lineJoin='round';PATHS.forEach(p=>{ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke()});
  // etiquetas
@@ -230,13 +243,14 @@ function draw(){
  const pl=still>1.5?1+Math.sin(t/20)*.25:1;
  ctx.fillStyle='rgba(240,220,140,.3)';ctx.beginPath();ctx.arc(P.x,P.y,(P.r+6)*pl,0,6.3);ctx.fill();
  ctx.fillStyle='#e6c875';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(P.x,P.y,P.r,0,6.3);ctx.fill();ctx.stroke();
+ ctx.setTransform(1,0,0,1,0,0);{const sn=SN[season];ctx.fillStyle='rgba('+sn[2]+',.8)';SP.forEach(p=>{p.y+=p.v*(season===1?-.3:season===3?1:.6);p.x+=Math.sin(t/40+p.p)*(season===3?.4:1.1)+(season===2?.8:0);if(p.y>vh)p.y=-10;if(p.y<-10)p.y=vh;if(p.x>vw)p.x=0;if(p.x<0)p.x=vw;ctx.beginPath();if(season===3)ctx.arc(p.x,p.y,p.s,0,6.3);else ctx.ellipse(p.x,p.y,p.s*1.6,p.s*.8,p.p+t/30,0,6.3);ctx.fill()});ctx.fillStyle='rgba('+sn[2]+',.06)';ctx.fillRect(0,0,vw,vh)}
  // noche y luciérnagas
  ctx.setTransform(1,0,0,1,0,0);
  const nt=(Math.sin(t/900)+1)/2*.5;ctx.fillStyle='rgba(6,10,32,'+nt+')';ctx.fillRect(0,0,vw,vh);
  ctx.fillStyle='rgba(255,240,150,'+Math.min(1,nt*2+.15)+')';F.forEach(f=>{const x=f.x-cx,y=f.y-cy;if(x>0&&x<vw&&y>0&&y<vh){ctx.beginPath();ctx.arc(x,y,2.2,0,6.3);ctx.fill()}});
  g=ctx.createRadialGradient(vw/2,vh/2,Math.min(vw,vh)*.35,vw/2,vh/2,Math.max(vw,vh)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,'+((1-S.calma/100)*.55+.3)+')');ctx.fillStyle=g;ctx.fillRect(0,0,vw,vh);
 }
-function loop(){update();draw();if(hurt>0){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='rgba(255,40,60,'+hurt/150+')';ctx.fillRect(0,0,vw,vh)}requestAnimationFrame(loop)}
+function loop(){update();draw();seqTick();if(hurt>0){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='rgba(255,40,60,'+hurt/150+')';ctx.fillRect(0,0,vw,vh)}requestAnimationFrame(loop)}
 hud();if(!S.seen)intro();loop();
 </script>
 </body>

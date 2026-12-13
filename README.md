@@ -19,6 +19,8 @@ Caminás por un jardín enorme dividido en zonas. En cada nodo leés una enseña
 | Moverse | Flechas o WASD | Tocar o clickear el suelo |
 | Pulso de atención | Espacio | Botón ⚡ ATENCIÓN |
 | Ayuda | Botón `?` | Botón `?` |
+| Sonido on/off | Botón 🔊 / 🔇 | Botón 🔊 / 🔇 |
+| Diario | Botón 📓 | Botón 📓 |
 
 **Mecánicas**
 
@@ -36,6 +38,13 @@ Caminás por un jardín enorme dividido en zonas. En cada nodo leés una enseña
 - **Templo:** se abre con 30 enseñanzas.
 - **Rangos:** Caminante, Semilla, Brote (10), Flor de loto (25), Bodhisattva (40).
 - **Ciclo día/noche** con luciérnagas, y el progreso se guarda solo.
+- **Estaciones:** cambian solas cada 3 minutos de juego. La primera se elige según el mes real del hemisferio sur. Cada una cambia el pasto, las partículas y el tinte de la pantalla, y también el juego:
+  - Primavera 🌸: pétalos rosas.
+  - Verano ☀️: polen dorado, y la Ira persigue más rápido.
+  - Otoño 🍂: hojas que vuelan con el viento.
+  - Invierno ❄️: nieve, la Ira va más lenta pero la calma se recupera más despacio.
+- **Sonido:** drone grave continuo más una melodía chiptune de ondas cuadradas. Es pentatónica mayor en primavera y verano, y menor en otoño e invierno. Si un veneno se acerca a menos de 320 px, el tempo se acelera. Hay efectos al aprender, al recibir daño y al lanzar el pulso. Arranca al tocar «INSERT COIN» y se apaga con el botón del HUD. Está hecho con Web Audio, sin archivos de audio.
+- **Diario:** cada carta de enseñanza tiene un cuadro para escribir tu reflexión (hasta 500 caracteres). Se guarda al seguir adelante. El botón 📓 abre todas tus entradas junto a la pregunta original, con la opción «Copiar todo».
 
 ## El mapa
 
@@ -67,6 +76,7 @@ python3 -m http.server 8000
 
 Necesita conexión a internet solo para cargar las tipografías de Google Fonts (Press Start 2P y VT323); sin ellas usa una monoespaciada de respaldo.
 
+**Publicar con GitHub Pages:** en el repo, Settings → Pages → rama `main`, carpeta raíz. El archivo principal tiene que llamarse `index.htm` o `index.html`.
 
 ## Estructura del código
 
@@ -112,13 +122,16 @@ En el arreglo `D`, con la palabra clave entre `[[ ]]`. El quiz se arma solo con 
 - Costo del pulso: función `pulse()`.
 - `NEED`: enseñanzas para abrir el templo.
 - `P.sp`: velocidad del jugador.
+- `SN` y `season`: nombres, colores y partículas de cada estación; el arreglo `[2.1,2.6,2.1,1.6]` en `update()` define la velocidad de la Ira por estación; `10800` frames es la duración de cada una.
+- `seqTick()`: escala, tempo y volumen de la música; `sfx([...])` para efectos con frecuencias en Hz.
 
 ## Persistencia
 
 El progreso se guarda en `localStorage` bajo la clave `jdz2`:
 
 ```json
-{ "learned": ["loto", "d0"], "calma": 60, "rake": false, "seen": true, "kills": 0 }
+{ "learned": ["loto", "d0"], "calma": 60, "rake": false, "seen": true, "kills": 0,
+  "diary": { "loto": "Texto que escribió el jugador" } }
 ```
 
 El botón «Empezar de nuevo» del templo lo borra.
@@ -130,9 +143,10 @@ Las enseñanzas están basadas en textos clásicos del budismo (Dhammapada, sutr
 ## Pendientes e ideas
 
 - Jefes por zona y un modo «Mara despierta» nocturno.
-- Sonido ambiente y música chiptune.
-- Estaciones del año que cambian el jardín.
-- Diario con las reflexiones del jugador.
+- Exportar el diario como archivo `.txt` (hoy solo se copia al portapapeles).
 - Paleta exacta de nmft.ar.
+- Más variantes de música según la zona del mapa.
 
+## Licencia
 
+A definir.
