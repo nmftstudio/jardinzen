@@ -67,7 +67,6 @@ python3 -m http.server 8000
 
 Necesita conexión a internet solo para cargar las tipografías de Google Fonts (Press Start 2P y VT323); sin ellas usa una monoespaciada de respaldo.
 
-**Publicar con GitHub Pages:** en el repo, Settings → Pages → rama `main`, carpeta raíz. El archivo principal tiene que llamarse `index.htm` o `index.html`.
 
 ## Estructura del código
 
@@ -136,6 +135,4 @@ Las enseñanzas están basadas en textos clásicos del budismo (Dhammapada, sutr
 - Diario con las reflexiones del jugador.
 - Paleta exacta de nmft.ar.
 
-## Licencia
 
-A definir.
